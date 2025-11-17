@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/**/*.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "public/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/megallm",
+      "dest": "/api/megallm.js"
+    },
+    {
+      "src": "/api/megallm/vision",
+      "dest": "/api/megallm-vision.js"
+    },
+    {
+      "src": "/api/megallm/ocr",
+      "dest": "/api/megallm-ocr.js"
+    },
+    {
+      "src": "/api/yandex/tts",
+      "dest": "/api/yandex-tts.js"
+    },
+    {
+      "src": "/api/yandex/stt",
+      "dest": "/api/yandex-stt.js"
+    },
+    {
+      "src": "/api/openrouter/chat",
+      "dest": "/api/openrouter-chat.js"
+    },
+    {
+      "src": "/api/web-search",
+      "dest": "/api/web-search.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/public/$1"
+    }
+  ],
+  "env": {
+    "MEGALLM_API_KEY": "@megallm_api_key",
+    "YANDEX_API_KEY": "@yandex_api_key",
+    "OPENROUTER_API_KEY": "@openrouter_api_key",
+    "SERPER_API_KEY": "@serper_api_key",
+    "NODE_ENV": "production"
+  }
+}

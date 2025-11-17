@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busya AI - Умный помощник</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="mobile-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://js.puter.com/v2/"></script>
+    <script>
+        // Обработка ошибок загрузки скриптов
+        window.addEventListener('error', function(e) {
+            // Подавляем ошибки загрузки внешних ресурсов
+            if (e.filename && (e.filename.includes('yhub.net') || 
+                               e.filename.includes('cloudflareinsights') ||
+                               e.filename.includes('puter.com'))) {
+                console.log('ℹ️ Внешний ресурс недоступен (не критично):', e.filename);
+                e.preventDefault();
+                return false;
+            }
+            if (e.message && (e.message.includes('ERR_BLOCKED_BY_CLIENT') || 
+                             e.message.includes('ERR_NAME_NOT_RESOLVED'))) {
+                console.log('ℹ️ Некоторые ресурсы заблокированы или недоступны (это нормально)');
+                e.preventDefault();
+                return false;
+            }
+        }, true);
+    </script>
+</head>
+<body>
+    <!-- Модальное окно авторизации -->
+    <div id="auth-modal" class="auth-modal">
+        <div class="auth-content">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <span class="logo-icon">🐱</span>
+                    <span class="logo-text">Busya AI</span>
+                </div>
+                <button id="close-auth-btn" class="close-auth-btn" title="Закрыть">✕</button>
+                <h2>Добро пожаловать!</h2>
+                <p>Войдите в аккаунт для полного доступа к AI моделям</p>
+            </div>
+            
+            <div class="auth-body">
+                <div class="auth-benefits">
+                    <h3>✨ Преимущества авторизации:</h3>
+                    <ul>
+                        <li>🚀 Высокие лимиты API</li>
+                        <li>🧠 Доступ ко всем AI моделям</li>
+                        <li>☁️ Сохранение настроек в облаке</li>
+                        <li>🎨 Генерация изображений</li>
+                    </ul>
+                </div>
+                
+                <div class="auth-buttons">
+                    <button id="login-btn" class="auth-btn primary">
+                        <span class="btn-icon">🚀</span>
+                        Войти в аккаунт
+                    </button>
+                    <button id="register-btn" class="auth-btn secondary">
+                        <span class="btn-icon">📝</span>
+                        Создать аккаунт
+                    </button>
+                    <button id="check-auth-btn" class="auth-btn info">
+                        <span class="btn-icon">🔄</span>
+                        Проверить авторизацию
+                    </button>
+                    <button id="skip-auth-btn" class="auth-btn skip">
+                        <span class="btn-icon">⚠️</span>
+                        Продолжить без входа
+                    </button>
+                </div>
+                
+                <div class="auth-status" id="auth-status">
+                    <div class="status-indicator" id="status-indicator"></div>
+                    <span id="status-message">Выберите действие</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основное приложение -->
+    <div class="app" id="main-app">
+        <!-- Кнопка открытия/закрытия сайдбара -->
+        <button class="sidebar-toggle" id="sidebar-toggle">
+            <span class="toggle-icon">☰</span>
+        </button>
+        
+        <!-- Сайдбар -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🐱</span>
+                    <span class="logo-text">Busya AI</span>
+                </div>
+                
+                <!-- Кнопка входа (показывается когда не авторизован) -->
+                <div class="login-section" id="login-section">
+                    <button id="top-login-btn" class="login-btn">
+                        <span class="btn-icon">🚀</span>
+                        Войти в аккаунт
+                    </button>
+                </div>
+                
+                <!-- Информация о пользователе -->
+                <div class="user-info" id="user-info" style="display: none;">
+                    <div class="user-avatar">
+                        <span id="user-avatar-text">👤</span>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="user-name">Пользователь</div>
+                        <div class="user-status" id="user-status">Авторизован</div>
+                    </div>
+                    <div class="user-actions">
+                        <button id="switch-account-btn" class="action-btn" title="Сменить аккаунт">🔄</button>
+                        <button id="logout-btn" class="action-btn" title="Выйти">🚪</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-content">
+                <!-- История чатов -->
+                <div class="chat-history-section">
+                    <h3>💬 История чатов</h3>
+                    <div class="chat-history-list" id="chat-history-list">
+                        <!-- История чатов будет добавлена динамически -->
+                    </div>
+                </div>
+                
+                <!-- Действия -->
+                <div class="actions-section">
+                    <h3>🛠️ Действия</h3>
+                    <div class="action-buttons">
+                        <button id="new-chat-btn" class="action-btn primary">
+                            <span class="btn-icon">💬</span>
+                            Новый чат
+                        </button>
+                        <button id="clear-chat-btn" class="action-btn">
+                            <span class="btn-icon">🗑️</span>
+                            Очистить чат
+                        </button>
+                        <button id="export-chat-btn" class="action-btn">
+                            <span class="btn-icon">📤</span>
+                            Экспорт чата
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Основная область чата -->
+        <div class="main-content">
+            <!-- Область сообщений -->
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Сообщения будут добавляться здесь -->
+                </div>
+            </div>
+            
+            <!-- Область ввода -->
+            <div class="input-container">
+                <!-- Прикрепленные файлы -->
+                <div class="attached-files" id="attached-files" style="display: none;">
+                    <div class="attached-files-header">
+                        <span>📎 Прикрепленные файлы:</span>
+                        <button id="clear-files-btn" class="clear-files-btn">✕</button>
+                    </div>
+                    <div class="attached-files-list" id="attached-files-list"></div>
+                </div>
+                
+                <!-- Поле ввода -->
+                <div class="input-area" id="input-area">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="message-input" 
+                            placeholder="Напишите сообщение или перетащите файл сюда..." 
+                            rows="1"
+                        ></textarea>
+                        
+                        <!-- Правые контролы -->
+                        <div class="input-right-controls">
+                            <!-- Селектор моделей -->
+                            <div class="input-model-selector">
+                                <button class="input-selector-btn" id="input-model-selector-btn">
+                                    <span class="selector-icon">🤖</span>
+                                    <span class="selector-text" id="input-model-text">GPT-5.1</span>
+                                    <span class="selector-arrow">▼</span>
+                                </button>
+                                <div class="input-selector-menu" id="input-model-menu" style="display: none;">
+                                    <!-- Модели будут добавлены динамически -->
+                                </div>
+                            </div>
+                            
+                            <!-- Селектор голосов -->
+                            <div class="input-voice-selector">
+                                <button class="input-selector-btn" id="input-voice-selector-btn">
+                                    <span class="selector-icon">🎤</span>
+                                    <span class="selector-text" id="input-voice-text">Джейн</span>
+                                    <span class="selector-arrow">▼</span>
+                                </button>
+                                <div class="input-selector-menu" id="input-voice-menu" style="display: none;">
+                                    <!-- Голоса будут добавлены динамически -->
+                                </div>
+                            </div>
+                            
+                            <!-- Кнопки действий -->
+                            <div class="input-actions">
+                                <button id="voice-btn" class="action-btn" title="Голосовой ввод">
+                                    🎤
+                                </button>
+                                <button id="stt-method-toggle" class="action-btn" title="Переключить на Browser STT">
+                                    🌐
+                                </button>
+                                <button id="file-btn" class="action-btn" title="Прикрепить файл">
+                                    📎
+                                </button>
+                                <button id="think-btn" class="action-btn" title="Режим рассуждений">
+                                    💭
+                                </button>
+                                <button id="send-btn" class="send-btn" title="Отправить">
+                                    ➤
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Скрытые элементы -->
+    <input type="file" id="file-input" multiple style="display: none;">
+    <input type="file" id="image-input" accept="image/*" style="display: none;">
+    
+    <!-- Область генерации изображений -->
+    <div class="image-generation-modal" id="image-generation-modal">
+        <div class="image-generation-content">
+            <div class="image-generation-header">
+                <h3>🎨 Генерация изображений</h3>
+                <button id="close-image-btn" class="close-btn">✕</button>
+            </div>
+            
+            <div class="image-generation-body">
+                <div class="image-prompt-section">
+                    <label for="image-prompt">Описание изображения:</label>
+                    <textarea 
+                        id="image-prompt" 
+                        placeholder="Опишите изображение, которое хотите создать..."
+                        rows="3"
+                    ></textarea>
+                </div>
+                
+                <div class="image-model-section">
+                    <label for="image-model">Модель:</label>
+                    <select id="image-model">
+                        <option value="gemini">Gemini 2.5 Flash</option>
+                        <option value="dalle">DALL-E 3</option>
+                        <option value="stable">Stable Diffusion</option>
+                        <option value="midjourney">Midjourney</option>
+                    </select>
+                </div>
+                
+                <div class="image-actions">
+                    <button id="generate-image-btn" class="generate-btn">
+                        <span class="btn-icon">🎨</span>
+                        Создать изображение
+                    </button>
+                </div>
+                
+                <div class="image-result" id="image-result" style="display: none;">
+                    <div class="image-preview" id="image-preview"></div>
+                    <div class="image-actions-result">
+                        <button id="download-image-btn" class="action-btn">💾 Скачать</button>
+                        <button id="copy-image-btn" class="action-btn">📋 Копировать</button>
+                        <button id="send-image-btn" class="action-btn">💬 Отправить в чат</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    
+    <!-- Глобальный обработчик ошибок -->
+    <script>
+        // Обработка ошибок Puter.js и других внешних ресурсов
+        window.addEventListener('error', function(event) {
+            // Подавляем ошибки GUI endpoint
+            if (event.message && event.message.includes('/gui/')) {
+                console.log('⚠️ Ошибка GUI endpoint перехвачена (не критично)');
+                event.preventDefault();
+                return false;
+            }
+            // Подавляем ошибки загрузки внешних скриптов
+            if (event.target && (event.target.tagName === 'SCRIPT' || event.target.tagName === 'LINK')) {
+                console.log('⚠️ Ошибка загрузки внешнего ресурса (не критично):', event.target.src || event.target.href);
+                event.preventDefault();
+                return false;
+            }
+        });
+        
+        // Обработка необработанных промисов
+        window.addEventListener('unhandledrejection', function(event) {
+            const reason = event.reason;
+            // Подавляем ошибки GUI endpoint
+            if (reason && reason.message && reason.message.includes('/gui/')) {
+                console.log('⚠️ Ошибка GUI endpoint в промисах перехвачена (не критично)');
+                event.preventDefault();
+                return false;
+            }
+            // Подавляем ошибки сети
+            if (reason && reason.message && (reason.message.includes('Failed to fetch') || 
+                                            reason.message.includes('ERR_NAME_NOT_RESOLVED') ||
+                                            reason.message.includes('NetworkError'))) {
+                console.log('⚠️ Ошибка сети перехвачена (не критично):', reason.message);
+                event.preventDefault();
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>
